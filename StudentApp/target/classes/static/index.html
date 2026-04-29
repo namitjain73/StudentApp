@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Student Management System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f6fb; color: #1a1a2e; min-height: 100vh; }
+
+        header { background: #1a1a2e; color: white; padding: 18px 32px; display: flex; align-items: center; gap: 12px; }
+        header h1 { font-size: 22px; font-weight: 600; }
+        header span { font-size: 13px; opacity: 0.6; margin-left: auto; }
+
+        .container { max-width: 960px; margin: 32px auto; padding: 0 20px; }
+
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        .stat-card .label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-card .value { font-size: 28px; font-weight: 700; margin-top: 6px; color: #1a1a2e; }
+        .stat-card.green .value { color: #16a34a; }
+        .stat-card.blue .value  { color: #2563eb; }
+
+        .card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; overflow: hidden; }
+        .card-header { padding: 18px 24px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+        .card-header h2 { font-size: 16px; font-weight: 600; }
+        .card-body { padding: 24px; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { font-size: 13px; font-weight: 500; color: #555; }
+        input[type=text], input[type=email], input[type=number] {
+            padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px;
+            font-size: 14px; outline: none; transition: border 0.2s;
+        }
+        input:focus { border-color: #2563eb; }
+
+        .btn { padding: 10px 22px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
+        .btn-primary { background: #1a1a2e; color: white; }
+        .btn-primary:hover { background: #2d2d44; }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-success:hover { background: #15803d; }
+        .btn-danger  { background: #dc2626; color: white; }
+        .btn-danger:hover  { background: #b91c1c; }
+        .btn-sm { padding: 6px 14px; font-size: 13px; }
+        .btn-outline { background: transparent; border: 1.5px solid #e2e8f0; color: #555; }
+        .btn-outline:hover { border-color: #2563eb; color: #2563eb; }
+
+        .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+
+        .alert { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-top: 16px; }
+        .alert-success { background: #dcfce7; color: #15803d; }
+        .alert-error   { background: #fee2e2; color: #b91c1c; }
+        .alert-info    { background: #dbeafe; color: #1d4ed8; }
+
+        .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
+        .search-row input { flex: 1; }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { background: #f8fafc; }
+        th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 14px 16px; font-size: 14px; border-top: 1px solid #f0f4f8; }
+        tr:hover td { background: #f8fafc; }
+
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: #dbeafe; color: #1d4ed8; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; margin-right: 10px; vertical-align: middle; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; background: #f0f4ff; color: #3730a3; font-weight: 500; }
+
+        .actions { display: flex; gap: 6px; }
+        .empty { text-align: center; padding: 40px; color: #aaa; font-size: 15px; }
+
+        .tabs { display: flex; border-bottom: 2px solid #f0f0f0; margin-bottom: 24px; }
+        .tab-btn { padding: 12px 24px; font-size: 14px; font-weight: 500; border: none; background: none; cursor: pointer; color: #888; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+        .tab-btn.active { color: #1a1a2e; border-bottom-color: #1a1a2e; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        #editSection { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-top: 16px; display: none; }
+        #editSection h3 { font-size: 15px; margin-bottom: 16px; color: #555; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="width:32px;height:32px;background:#2563eb;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;">S</div>
+    <h1>Student Management System</h1>
+    <span>Spring Boot + PostgreSQL</span>
+</header>
+
+<div class="container">
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat-card blue"><div class="label">Total Students</div><div class="value" id="statTotal">0</div></div>
+        <div class="stat-card green"><div class="label">Unique Courses</div><div class="value" id="statCourses">0</div></div>
+        <div class="stat-card"><div class="label">API Status</div><div class="value" id="statStatus" style="font-size:16px;margin-top:10px;">⏳ Not connected</div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('students')">All Students</button>
+        <button class="tab-btn" onclick="switchTab('add')">Add Student</button>
+        <button class="tab-btn" onclick="switchTab('findById')">Find / Edit by ID</button>
+    </div>
+
+    <!-- ALL STUDENTS TAB -->
+    <div id="tab-students" class="tab-content active">
+        <div class="card">
+            <div class="card-header">
+                <h2>Students List</h2>
+                <button class="btn btn-primary btn-sm" onclick="loadStudents()">Refresh</button>
+            </div>
+            <div class="card-body">
+                <div class="search-row">
+                    <input type="text" id="filterInput" placeholder="Search by name or course..." oninput="filterStudents()" />
+                </div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Email</th><th>Course</th><th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="studentTable">
+                    <tr><td colspan="5" class="empty">Click Refresh to load students.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD STUDENT TAB -->
+    <div id="tab-add" class="tab-content">
+        <div class="card">
+            <div class="card-header"><h2>Add New Student</h2></div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="addName" placeholder="e.g. Rahul Sharma" />
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="addEmail" placeholder="e.g. rahul@example.com" />
+                    </div>
+                    <div class="form-group full">
+                        <label>Course</label>
+                        <input type="text" id="addCourse" placeholder="e.g. Computer Science" />
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-success" onclick="createStudent()">Add Student</button>
+                    <button class="btn btn-outline" onclick="clearAddForm()">Clear</button>
+                </div>
+                <div id="addAlert"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIND BY ID TAB -->
+    <div id="tab-findById" class="tab-content">
+        <div class="card">
+            <div class="card-header"><h2>Find Student by ID</h2></div>
+            <div class="card-body">
+                <div class="search-row">
+                    <input type="number" id="searchId" placeholder="Enter Student ID..." />
+                    <button class="btn btn-primary" onclick="fetchById()">Search</button>
+                </div>
+                <div id="searchAlert"></div>
+
+                <div id="editSection">
+                    <h3>Edit Student</h3>
+                    <input type="hidden" id="editId" />
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="editName" />
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="editEmail" />
+                        </div>
+                        <div class="form-group full">
+                            <label>Course</label>
+                            <input type="text" id="editCourse" />
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-success" onclick="updateStudent()">Save Changes</button>
+                        <button class="btn btn-danger" onclick="deleteStudent()">Delete Student</button>
+                    </div>
+                    <div id="editAlert"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const BASE = '';
+    let allStudents = [];
+
+    window.onload = loadStudents;
+
+    function switchTab(name) {
+        document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', ['students','add','findById'][i] === name));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+    }
+
+    function initials(name) {
+        return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    }
+
+    function showAlert(id, msg, type) {
+        document.getElementById(id).innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+    }
+
+    async function loadStudents() {
+        document.getElementById('statStatus').textContent = '⏳ Connecting...';
+        try {
+            const res = await fetch(BASE + '/students');
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            allStudents = await res.json();
+            renderTable(allStudents);
+            document.getElementById('statTotal').textContent = allStudents.length;
+            document.getElementById('statCourses').textContent = new Set(allStudents.map(s => s.course)).size;
+            document.getElementById('statStatus').textContent = '✅ Connected';
+            document.getElementById('statStatus').style.color = '#16a34a';
+        } catch(e) {
+            document.getElementById('statStatus').textContent = '❌ Not connected';
+            document.getElementById('statStatus').style.color = '#dc2626';
+            document.getElementById('studentTable').innerHTML = `<tr><td colspan="5" class="empty">Cannot connect to API. Make sure Spring Boot is running on port 8080.</td></tr>`;
+        }
+    }
+
+    function renderTable(students) {
+        if (!students.length) {
+            document.getElementById('studentTable').innerHTML = `<tr><td colspan="5" class="empty">No students found. Add one!</td></tr>`;
+            return;
+        }
+        document.getElementById('studentTable').innerHTML = students.map(s => `
+      <tr>
+        <td><span class="badge">#${s.id}</span></td>
+        <td><span class="avatar">${initials(s.name)}</span>${s.name}</td>
+        <td>${s.email}</td>
+        <td>${s.course}</td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-outline btn-sm" onclick="prefillEdit(${s.id},'${s.name.replace(/'/g,"\\'")}','${s.email}','${s.course.replace(/'/g,"\\'")}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteById(${s.id})">Delete</button>
+          </div>
+        </td>
+      </tr>`).join('');
+    }
+
+    function filterStudents() {
+        const q = document.getElementById('filterInput').value.toLowerCase();
+        renderTable(allStudents.filter(s => s.name.toLowerCase().includes(q) || s.course.toLowerCase().includes(q)));
+    }
+
+    async function createStudent() {
+        const body = { name: document.getElementById('addName').value.trim(), email: document.getElementById('addEmail').value.trim(), course: document.getElementById('addCourse').value.trim() };
+        if (!body.name || !body.email || !body.course) { showAlert('addAlert','Please fill all fields.','error'); return; }
+        try {
+            const res = await fetch(BASE + '/students', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            clearAddForm();
+            await loadStudents();
+            switchTab('students');
+        }
+        catch(e) { showAlert('addAlert', '✅ Done: '); }
+    }
+
+    function clearAddForm() {
+        ['addName','addEmail','addCourse'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('addAlert').innerHTML = '';
+    }
+
+    async function fetchById() {
+        const id = document.getElementById('searchId').value;
+        if (!id) return;
+        try {
+            const res = await fetch(BASE + '/students/' + id);
+            if (res.status === 404) { showAlert('searchAlert','No student found with ID ' + id,'error'); document.getElementById('editSection').style.display='none'; return; }
+            const s = await res.json();
+            showAlert('searchAlert', `✅ Found: <strong>${s.name}</strong>`, 'success');
+            prefillEdit(s.id, s.name, s.email, s.course);
+        } catch(e) { showAlert('searchAlert','❌ Error: ' + e.message,'error'); }
+    }
+
+    function prefillEdit(id, name, email, course) {
+        switchTab('findById');
+        document.getElementById('searchId').value = id;
+        document.getElementById('editId').value = id;
+        document.getElementById('editName').value = name;
+        document.getElementById('editEmail').value = email;
+        document.getElementById('editCourse').value = course;
+        document.getElementById('editSection').style.display = 'block';
+        document.getElementById('searchAlert').innerHTML = `<div class="alert alert-info">Editing student ID ${id}</div>`;
+        document.getElementById('editAlert').innerHTML = '';
+    }
+
+    async function updateStudent() {
+        const id = document.getElementById('editId').value;
+        const body = { name: document.getElementById('editName').value, email: document.getElementById('editEmail').value, course: document.getElementById('editCourse').value };
+        try {
+            const res = await fetch(BASE + '/students/' + id, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            showAlert('editAlert','✅ Updated successfully!','success');
+            loadStudents();
+        } catch(e) { showAlert('editAlert','❌ Error: ' + e.message,'error'); }
+    }
+
+    async function deleteStudent() {
+        const id = document.getElementById('editId').value;
+        await deleteById(id);
+        document.getElementById('editSection').style.display = 'none';
+        document.getElementById('searchAlert').innerHTML = '';
+    }
+
+    async function deleteById(id) {
+        if (!confirm('Delete student ID ' + id + '? This cannot be undone.')) return;
+        try {
+            const res = await fetch(BASE + '/students/' + id, { method:'DELETE' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            loadStudents();
+        } catch(e) { alert('Error: ' + e.message); }
+    }
+</script>
+</body>
+</html>
